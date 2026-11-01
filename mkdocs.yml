@@ -1,7 +1,7 @@
 site_name: Tài liệu kỹ thuật
 site_description: Design pattern, Clean Architecture, Event-Driven DDD và RabbitMQ cho backend engineer
-site_url: https://hoantch211.github.io/tech-docs/
-repo_url: https://github.com/hoantch211/tech-docs
+site_url: https://hoanh3.github.io/tech-docs/
+repo_url: https://github.com/hoanh3/tech-docs
 docs_dir: docs
 site_dir: site
 
