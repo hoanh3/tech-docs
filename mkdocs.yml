@@ -1,0 +1,157 @@
+site_name: Tài liệu kỹ thuật
+site_description: Design pattern, Clean Architecture, Event-Driven DDD và RabbitMQ cho backend engineer
+site_url: https://hoantch211.github.io/tech-docs/
+repo_url: https://github.com/hoantch211/tech-docs
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  language: vi
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      toggle:
+        icon: material/weather-night
+        name: Chế độ tối
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Chế độ sáng
+
+plugins:
+  - search
+
+markdown_extensions:
+  - tables
+  - attr_list
+  - md_in_html
+  - footnotes
+  - admonition
+  - pymdownx.details
+  - toc:
+      permalink: true
+      # Giữ dấu tiếng Việt trong anchor để khớp link kiểu GitHub (vd. #03-đường-đọc-đề-xuất)
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tasklist:
+      custom_checkbox: true
+
+validation:
+  links:
+    anchors: warn
+
+# Thư mục .techdoc (ghi chú nội bộ của pipeline) bị MkDocs bỏ qua mặc định vì bắt đầu bằng dấu chấm.
+nav:
+  - Trang chủ: index.md
+  - Design Pattern:
+      - design-patterns-first-principles/README.md
+      - design-patterns-first-principles/00-overview.md
+      - design-patterns-first-principles/01-forces-and-indirection.md
+      - design-patterns-first-principles/02-language-mechanisms.md
+      - design-patterns-first-principles/03-dependency-direction.md
+      - design-patterns-first-principles/04-object-creation.md
+      - design-patterns-first-principles/05-varying-behavior.md
+      - design-patterns-first-principles/06-wrapping-behavior.md
+      - design-patterns-first-principles/07-boundaries-adapter-facade-bridge.md
+      - design-patterns-first-principles/08-state-and-state-machines.md
+      - design-patterns-first-principles/09-trees-composite-visitor.md
+      - design-patterns-first-principles/10-events-observer-mediator.md
+      - design-patterns-first-principles/11-when-patterns-hurt.md
+      - design-patterns-first-principles/12-case-study.md
+      - Phụ lục:
+          - design-patterns-first-principles/appendix-a-glossary.md
+          - design-patterns-first-principles/appendix-b-references.md
+          - design-patterns-first-principles/appendix-c-gof-index.md
+          - design-patterns-first-principles/appendix-d-maintenance.md
+  - Clean Architecture:
+      - clean-architecture-solution/README.md
+      - clean-architecture-solution/00-overview.md
+      - clean-architecture-solution/01-what-architecture-optimizes.md
+      - clean-architecture-solution/02-dependency-rule.md
+      - clean-architecture-solution/03-architecture-family.md
+      - clean-architecture-solution/04-use-cases.md
+      - clean-architecture-solution/05-entities-domain-model.md
+      - clean-architecture-solution/06-adapters-frameworks.md
+      - clean-architecture-solution/07-crossing-boundaries.md
+      - clean-architecture-solution/08-code-organization-enforcement.md
+      - clean-architecture-solution/09-components-to-services.md
+      - clean-architecture-solution/10-bounded-context.md
+      - clean-architecture-solution/11-integration.md
+      - clean-architecture-solution/12-data-ownership.md
+      - clean-architecture-solution/13-how-much-architecture.md
+      - clean-architecture-solution/14-legacy-migration.md
+      - clean-architecture-solution/15-case-study.md
+      - Phụ lục:
+          - clean-architecture-solution/appendix-a-glossary.md
+          - clean-architecture-solution/appendix-b-references.md
+          - clean-architecture-solution/appendix-c-rules-enforcement.md
+          - clean-architecture-solution/appendix-d-maintenance.md
+  - Event-Driven DDD:
+      - event-driven-ddd/README.md
+      - event-driven-ddd/00-overview.md
+      - event-driven-ddd/01-event-centric-thinking.md
+      - event-driven-ddd/02-bounded-context-and-events.md
+      - event-driven-ddd/03-eventstorming-discovery.md
+      - event-driven-ddd/04-aggregate-consistency-boundary.md
+      - event-driven-ddd/05-domain-event-design.md
+      - event-driven-ddd/06-integration-events-contracts.md
+      - event-driven-ddd/07-reliable-publishing-outbox.md
+      - event-driven-ddd/08-consumer-idempotency-ordering.md
+      - event-driven-ddd/09-saga-process-manager.md
+      - event-driven-ddd/10-event-sourcing.md
+      - event-driven-ddd/11-cqrs-read-models.md
+      - event-driven-ddd/12-stream-processing-domain.md
+      - event-driven-ddd/13-event-versioning.md
+      - event-driven-ddd/14-testing-observability.md
+      - event-driven-ddd/15-adoption-antipatterns.md
+      - Phụ lục:
+          - event-driven-ddd/appendix-a-glossary.md
+          - event-driven-ddd/appendix-b-references.md
+          - event-driven-ddd/appendix-c-tooling-landscape.md
+          - event-driven-ddd/appendix-d-maintenance.md
+  - RabbitMQ:
+      - rabbitmq-deep-dive/README.md
+      - rabbitmq-deep-dive/00-overview.md
+      - rabbitmq-deep-dive/01-broker-model.md
+      - rabbitmq-deep-dive/02-amqp-routing-model.md
+      - rabbitmq-deep-dive/03-queue-types.md
+      - rabbitmq-deep-dive/04-delivery-guarantees.md
+      - rabbitmq-deep-dive/05-consumer-flow.md
+      - rabbitmq-deep-dive/06-failure-handling-dlx.md
+      - rabbitmq-deep-dive/07-flow-control-resources.md
+      - rabbitmq-deep-dive/08-clustering-ha.md
+      - rabbitmq-deep-dive/09-operations.md
+      - rabbitmq-deep-dive/10-usecase-task-queue.md
+      - rabbitmq-deep-dive/11-usecase-routing-fanout.md
+      - rabbitmq-deep-dive/12-usecase-service-messaging.md
+      - rabbitmq-deep-dive/13-usecase-iot-multiprotocol.md
+      - rabbitmq-deep-dive/14-usecase-ordering-streams.md
+      - rabbitmq-deep-dive/15-decision-matrix.md
+      - Phụ lục:
+          - rabbitmq-deep-dive/appendix-a-glossary.md
+          - rabbitmq-deep-dive/appendix-b-references.md
+          - rabbitmq-deep-dive/appendix-c-quick-reference.md
+          - rabbitmq-deep-dive/appendix-d-maintenance.md

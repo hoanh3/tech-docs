@@ -1,0 +1,6 @@
+# Output build của MkDocs
+site/
+
+# Công cụ/ghi chú nội bộ, không đưa lên repo công khai
+.claude/
+docs/**/.techdoc/
