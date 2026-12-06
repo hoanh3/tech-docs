@@ -2,7 +2,7 @@
 title: Lực thiết kế và cái giá của indirection
 chapter: 1
 status: final
-updated: 2026-09-23
+updated: 2026-12-06
 ---
 
 # 1. Lực thiết kế và cái giá của indirection
@@ -28,11 +28,28 @@ Cách học pattern phổ biến nhất là học hình dạng: Strategy là "m�
 
 ### 1.1.2 Lực và trục thay đổi
 
-Một [lực thiết kế](./appendix-a-glossary.md#force) (force) là một yêu cầu hoặc ràng buộc kéo thiết kế về một hướng. "Marketing thêm một loại khuyến mãi mới mỗi tháng" là một lực. "Mỗi request phải trả lời dưới 50 ms" là một lực khác. "Team chỉ có hai người biết module thanh toán" cũng là một lực. Các lực thường mâu thuẫn nhau: muốn thêm khuyến mãi mà không sửa code cũ thì phải có một tầng trung gian, nhưng tầng trung gian làm code khó theo dõi hơn cho người mới.
+Một [lực thiết kế](./appendix-a-glossary.md#force) (force) là một yêu cầu hoặc ràng buộc kéo thiết kế về một hướng. "Marketing thêm chương trình khuyến mãi mới mỗi tháng" là một lực. "Mỗi request phải trả lời dưới 50 ms" là một lực khác. "Team chỉ có hai người nắm nghiệp vụ thanh toán" cũng là một lực. Các lực thường kéo ngược chiều nhau: muốn thêm khuyến mãi mới mà không đụng vào code cũ thì cần một tầng trung gian, nhưng tầng trung gian lại làm luồng chạy khó theo dõi hơn với người mới.
 
-Loại lực quan trọng nhất với pattern là [trục thay đổi](./appendix-a-glossary.md#axis-of-change) (axis of change): một chiều mà code thực tế thay đổi theo thời gian. Hệ thống đơn hàng có thể thay đổi theo "loại khuyến mãi", theo "kênh gửi thông báo", theo "cổng thanh toán". Mỗi trục là một câu hỏi "cái gì sẽ được thêm vào tiếp theo". Phần lớn pattern trong bộ này có thể được hiểu là một cách cô lập một trục thay đổi, để thay đổi dọc theo trục đó chỉ chạm vào một vùng nhỏ và không chạm vào code trung tâm. Ngoại lệ là các pattern cân bằng lực khác: Builder phục vụ khả năng đọc lúc khởi tạo, Flyweight phục vụ bộ nhớ, Proxy lazy-load phục vụ chi phí khởi tạo. Với chúng, câu hỏi tương ứng là "lực đó đã đo được chưa".
+Trong các loại lực, loại quyết định trực tiếp nhất đến việc dùng hay không dùng pattern là [trục thay đổi](./appendix-a-glossary.md#axis-of-change) (axis of change). Để nhìn rõ khái niệm này trong công việc hàng ngày, cần phân biệt **một thay đổi đơn lẻ** với **một trục thay đổi**:
 
-Hệ quả trực tiếp: nếu bạn không nêu được *lực* mà một pattern phục vụ, thường là một trục thay đổi, bạn đang dùng pattern vì hình dạng của nó.
+- **Thay đổi đơn lẻ**: luật thuế đổi mức VAT từ 10% sang 8%. Bạn mở hàm tính thuế, sửa hệ số một lần rồi đóng lại; cấu trúc code vẫn giữ nguyên.
+- **Trục thay đổi**: tháng 1 thêm "giảm theo phần trăm", tháng 2 thêm "mua 2 tặng 1", tháng 3 thêm "miễn phí vận chuyển cho đơn từ 500 nghìn", tháng 4 thêm "voucher sinh nhật". Bốn yêu cầu khác nhau về chi tiết nhưng đều kéo code giãn ra theo **cùng một chiều biến thể lặp đi lặp lại**: *loại khuyến mãi*. Trong code chưa tách, dấu hiệu dễ thấy nhất của một trục thay đổi là cùng một cụm `if / else` hoặc `switch` cứ vài tuần lại mọc thêm một nhánh mới.
+
+Sở dĩ gọi là **trục** (tương tự các trục tọa độ X, Y, Z) là vì một luồng nghiệp vụ thường có nhiều chiều biến đổi **độc lập với nhau**. Xét hàm đặt hàng `placeOrder()` vừa tính khuyến mãi, vừa thu tiền, vừa gửi thông báo:
+
+| Trục thay đổi (gọi theo domain) | Nguồn gốc thúc đẩy | Chuỗi biến thể nối đuôi nhau xuất hiện | Độc lập với |
+|---|---|---|---|
+| Loại khuyến mãi | Marketing tung chiến dịch hàng tháng | Giảm % → Mua X tặng Y → Freeship theo ngưỡng | Cổng thanh toán, kênh thông báo |
+| Cổng thanh toán | Kinh doanh tích hợp thêm đối tác mới | Thẻ nội địa → Ví điện tử → Mua trước trả sau | Loại khuyến mãi, kênh thông báo |
+| Kênh gửi thông báo | Sản phẩm mở thêm điểm chạm khách hàng | Email → SMS → Push notification | Loại khuyến mãi, cổng thanh toán |
+
+Thêm một ví điện tử mới không làm đổi công thức khuyến mãi; thêm kênh SMS không làm đổi cách trừ tiền. Nhưng nếu nhồi cả ba vào chung hàm `placeOrder()`, ba trục bị trộn lẫn: mỗi lần thêm một loại khuyến mãi, lập trình viên vẫn phải mở file trung tâm, đọc lướt qua cả code thanh toán lẫn thông báo và chạy lại test cho toàn bộ luồng.
+
+Phần lớn pattern trong bộ tài liệu này là cách **cô lập một trục thay đổi** ra sau một ranh giới (như interface `DiscountPolicy`), sao cho khi biến thể tiếp theo xuất hiện, ta chỉ *thêm một cài đặt mới ở rìa* thay vì *mở code trung tâm ra sửa*. Muốn làm đúng, bạn phải gọi tên được trục bằng ngôn ngữ domain ("loại khuyến mãi", "thị trường" — không phải "strategy" hay "handler") và xác nhận trục đó **có thật** qua lịch sử yêu cầu, chứ không phải câu phỏng đoán kiểu *"biết đâu sau này đổi từ MySQL sang MongoDB"* khi suốt nhiều năm hệ thống chỉ chạy một database duy nhất.
+
+Ngoại lệ là nhóm pattern cân bằng các lực không phải trục thay đổi: Builder phục vụ khả năng đọc khi khởi tạo object nhiều tham số, Flyweight phục vụ bộ nhớ, Proxy lazy-load phục vụ chi phí khởi tạo. Với nhóm này, câu hỏi kiểm chứng tương ứng là *"lực đó đã đo được thực tế chưa"*.
+
+Hệ quả trực tiếp: nếu bạn không chỉ ra được *lực* cụ thể mà một pattern phục vụ — thường là một trục thay đổi đã quan sát được — bạn đang áp pattern chỉ vì hình dạng của nó.
 
 ## 1.2 Cơ chế hoạt động
 
@@ -181,6 +198,32 @@ git log --since="12 months ago" --name-only --pretty=format:'@@' -- src/main/jav
 5. **Bạn review một PR thêm năm interface cho một feature mới. Bạn hỏi gì?** — Trục thay đổi nào, đã quan sát chưa, có implementation thứ hai chưa, có phải ranh giới public không, chi phí đọc cho người mới.
 6. **"Viết thẳng trước, tách interface sau" có rủi ro gì?** — Refactor muộn khi code đã lan rộng; không áp dụng cho API public; cần test đủ để refactor an toàn.
 7. **Chuyển coupling từ kiểu sang thời gian có bao giờ là đúng không?** — Có, khi publisher thật sự không được biết listener (ranh giới team, plugin); phải bù bằng quan sát và test tích hợp.
+
+## Thông điệp cốt lõi
+
+> **Mọi design pattern đều là một "khoản vay indirection" (tầng trung gian) để đổi lấy tính linh hoạt; khoản vay này chỉ đáng giá khi trả được bằng một *trục thay đổi có thật*, không phải sự phỏng đoán.**
+
+1. **Học pattern là học "lực" và "hệ quả", không phải học thuộc sơ đồ class** ([1.1](#11-khái-niệm--bài-toán-gốc))
+   - Nhiều pattern (như Strategy, State, Bridge) có cấu trúc class gần như giống hệt nhau; thứ phân biệt chúng là **lực thiết kế** (các yêu cầu hoặc ràng buộc kéo thiết kế về các hướng mâu thuẫn) và cái giá phải trả (*consequences*).
+   - Lực quan trọng nhất là **trục thay đổi** (*axis of change* — chiều mà nghiệp vụ và code thực sự biến đổi lặp đi lặp lại). Nếu không gọi tên được lực hay trục thay đổi mà pattern phục vụ, bạn đang dùng pattern máy móc vì hình dạng.
+
+2. **Đo coupling, cohesion bằng dữ liệu thật và phân rã theo "quyết định dễ đổi"** ([1.2.1](#121-coupling-là-đại-lượng-đo-được)–[1.2.3](#123-information-hiding-phân-rã-theo-quyết-định-dễ-thay-đổi))
+   - **Coupling đo được qua lịch sử commit (`co-change`)**: hai file hầu như luôn phải sửa cùng nhau thì chúng coupled, bất kể sơ đồ kiến trúc vẽ gì. Nhiều pattern (như Observer) không triệt tiêu coupling mà chỉ **đổi coupling qua kiểu cụ thể** (compiler bắt lỗi được) **sang coupling ẩn** (qua thứ tự gọi, định dạng dữ liệu, thời gian — chỉ lộ lúc runtime).
+   - **Cohesion & information hiding (Parnas)**: thay vì chia module theo bước xử lý tuần tự, hãy đặt ranh giới module dọc theo trục thay đổi để gom thứ hay đổi cùng nhau về một chỗ và **giấu các quyết định thiết kế dễ biến động** sau interface.
+
+3. **Indirection không miễn phí — nó có ba cái giá rất thật** ([1.2.4](#124-indirection-cơ-chế-và-cái-giá))
+   - **Chi phí đọc**: nhìn lời gọi qua interface không biết ngay logic thật nằm ở implementation nào.
+   - **Chi phí debug**: khó đặt breakpoint tĩnh; các tầng bọc (Decorator, Proxy, proxy AOP) còn làm dài thêm stack trace.
+   - **Chi phí đặt sai trục (đắt nhất)**: thiết kế interface dựa trên suy đoán khiến khi yêu cầu thực tế lệch khỏi dự tính, ta phải sửa cả interface lẫn toàn bộ implementation — tốn kém hơn so với viết trực tiếp ngay từ đầu.
+
+4. **Nguyên tắc thực chiến: viết thẳng trước, suy ra interface từ bằng chứng** ([1.3](#13-ví-dụ-thực-tế)–[1.5](#15-best-practices))
+   - Với **code nội bộ**, mặc định gọi trực tiếp (như `TaxRules` ổn định thì không bọc interface). Chỉ tách interface khi đã có **ít nhất hai implementation thật** để có đủ dữ liệu định hình đúng chữ ký hàm (*ngoại lệ*: thiết kế **API public** cho client bên ngoài).
+   - Dùng `git log` (tìm file hotspot và cặp file co-change) để xác nhận trục thay đổi thực tế thay vì đoán trước, và đặt tên theo vai trò trong domain (`DiscountPolicy`) thay vì ghép tên pattern (`DiscountStrategyFactoryImpl`).
+
+5. **Nhận diện ba lỗi kinh điển trên production** ([1.6](#16-lỗi-thường-gặp-trong-production))
+   - **Shotgun surgery**: một thay đổi nhỏ phải sửa 10–15 file rải rác do ranh giới module cắt ngang trục thay đổi (cohesion thấp).
+   - **Interface một implementation tồn tại nhiều năm**: cặp `XxxService` / `XxxServiceImpl` dựng theo quy ước mà không có trục thay đổi thật, không phục vụ test double hay ranh giới module.
+   - **Abstraction đặt sai trục**: tích hợp thêm đối tác hoặc tính năng mới lại buộc phải sửa chính interface chung và kéo theo mọi implementation cũ.
 
 ## Nguồn tham khảo
 
